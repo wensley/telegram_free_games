@@ -3,7 +3,7 @@ from games.utils.epicgames import get_free_epic_games
 from games.utils.gog import get_free_gog_games
 from games.utils.steam import get_free_steam_games
 from apscheduler import RunState
-from apscheduler.schedulers.async_ import AsyncScheduler
+from apscheduler._schedulers.async_ import AsyncScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from pyrogram import Client
 

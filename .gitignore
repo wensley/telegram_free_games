@@ -1,4 +1,5 @@
 *.session
+games/config.py
 mayuri/config.py
 mayuri/__pycache__
 mayuri/plugins/__pycache__
