@@ -45,3 +45,25 @@ def mulaisql() -> scoped_session:
 
 BASE = declarative_base()
 SESSION = mulaisql()
+
+
+def _as_list(value):
+	if value is None:
+		return []
+	if isinstance(value, (list, tuple, set, frozenset)):
+		return list(value)
+	if isinstance(value, str) and "," in value:
+		return [v.strip() for v in value.split(",")]
+	return [value]
+
+
+def _parse_chat_target(value):
+	s = str(value)
+	if ":" in s:
+		chat, _, thread = s.rpartition(":")
+		if thread.isdigit():
+			return chat, int(thread)
+	return value, None
+
+
+GAME_CHATS = [_parse_chat_target(v) for v in _as_list(GAME_CHAT)]

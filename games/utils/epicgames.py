@@ -1,7 +1,7 @@
 import datetime
 import os
 import pytz
-from games import GAME_CHAT, TZ
+from games import GAME_CHATS, TZ
 from games.db import epicgames as sql
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from typing import Dict
@@ -81,7 +81,9 @@ async def get_free_epic_games(client):
 				]
 			)
 			if banner:
-				await client.send_photo(chat_id=GAME_CHAT, photo=banner, caption=text, reply_markup=button)
+				for chat_id, thread_id in GAME_CHATS:
+					await client.send_photo(chat_id=chat_id, photo=banner, caption=text, reply_markup=button, message_thread_id=thread_id)
 			else:
-				await client.send_message(chat_id=GAME_CHAT, text=text, reply_markup=button)
+				for chat_id, thread_id in GAME_CHATS:
+					await client.send_message(chat_id=chat_id, text=text, reply_markup=button, message_thread_id=thread_id)
 			sql.add(game_id)

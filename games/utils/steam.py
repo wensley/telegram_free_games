@@ -1,6 +1,6 @@
 import re
 import os
-from games import GAME_CHAT
+from games import GAME_CHATS
 from games.db import steam as sql
 
 import bs4
@@ -52,7 +52,8 @@ async def get_free_steam_games(client):
 				[InlineKeyboardButton(text=f"Claim", url=game_url)]
 			]
 		)
-		await client.send_photo(chat_id=GAME_CHAT, photo=image_url, caption=text, reply_markup=button)
+		for chat_id, thread_id in GAME_CHATS:
+			await client.send_photo(chat_id=chat_id, photo=image_url, caption=text, reply_markup=button, message_thread_id=thread_id)
 		sql.add(game_name)
 
 async def get_game_image(game):

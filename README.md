@@ -34,11 +34,11 @@ python3 -m games
 | `BOT_SESSION` | str | 由 `python3 session_maker.py` 生成的 bot 会话串 |
 | `DATABASE_URL` | str | PostgreSQL 连接串（本项目仅支持 PostgreSQL，SQLAlchemy + psycopg2），MongoDB 串不可用 |
 | `WORKERS` | int | 并发工作线程数，默认 `6` 即可 |
-| `GAME_CHAT` | int/str | 接收免费游戏通知的群/频道/用户，用 Telegram 超群 id（如 `-1001234`）或用户名（如 `"zhcnxyz"`），只填一个 |
+| `GAME_CHAT` | int/str/list | 接收免费游戏通知的群/频道/用户，支持超群 id（如 `-1001234`）、用户名（如 `"zhcnxyz"`）、话题格式 `"chat:thread_id"`（如 `"zhcnxyz:293"`）；填列表可发到多个目标 |
 | `TZ` | str | 本地时区，如 `"Asia/Shanghai"` |
 | `INTERVAL` | int | 扫描免费游戏的间隔秒数，默认 `30*60`（30 分钟） |
 
-> 注意：`GAME_CHAT` 不要用 `-100xxx:thread_id` 冒号格式。数字 id 要求 bot 会话已缓存过该群，填用户名字符串最稳定。详见 Troubleshooting。
+> 注意：`GAME_CHAT` 支持单个目标（数字 id / 用户名）也支持列表和话题格式。数字 id 要求 bot 会话已缓存过该群，填用户名字符串最稳定；话题格式用 `chat:thread_id`（如 `"zhcnxyz:293"`）。详见 Troubleshooting。
 
 ## Usage（完整使用流程）
 
@@ -86,10 +86,9 @@ python3 -m games
 - 修复：改用带 IPv4 的连接池主机 `postgresql://postgres.<project_ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require`。
 
 ### 3. GAME_CHAT 配置
-- `GAME_CHAT` 只填一个目标群。
-- Pyrogram 不支持 `-100xxx:thread_id` 冒号格式，会报 `USERNAME_INVALID`。
+- `GAME_CHAT` 支持单个目标，也支持列表发到多个目标：`GAME_CHAT = ["zhcnxyz", "-1001234:293"]`。
+- 支持话题（forum）目标：用 `chat:thread_id` 格式，如 `"zhcnxyz:293"` 或 `"-1001234:293"`，通知会发到该群指定话题；不带 `:` 则发到群的普通消息 / General 话题。
 - 数字 id 要求 bot 会话已缓存过该群（先让 bot 加群并收到一次消息）；直接填群 username 字符串最可靠，如 `GAME_CHAT = "zhcnxyz"`。
-- 话题群（forum）默认发到 General 通用话题。
 
 ### 4. systemd 部署
 - 入口必须用 `venv/bin/python -m games`，不能用 `python games.py`（后者 sys.path 不含项目根目录，`from games import ...` 会失败）。
