@@ -1,6 +1,6 @@
 import threading
 
-from games import BASE, SESSION
+from games import BASE, SESSION, db_guard
 from sqlalchemy import Column, UnicodeText
 
 class Epic(BASE):
@@ -18,6 +18,7 @@ class Epic(BASE):
 Epic.__table__.create(checkfirst=True)
 EPIC_INSERTION_LOCK = threading.RLock()
 
+@db_guard
 def add(game_id):
 	with EPIC_INSERTION_LOCK:
 		prev = SESSION.query(Epic).get(game_id)
@@ -29,6 +30,7 @@ def add(game_id):
 		SESSION.merge(epic_filt)
 		SESSION.commit()
 
+@db_guard
 def check_epic(game_id):
 	with EPIC_INSERTION_LOCK:
 		find = SESSION.query(Epic).get(game_id)

@@ -1,6 +1,6 @@
 import threading
 
-from games import BASE, SESSION
+from games import BASE, SESSION, db_guard
 from sqlalchemy import Column, UnicodeText
 
 class Gog(BASE):
@@ -18,6 +18,7 @@ class Gog(BASE):
 Gog.__table__.create(checkfirst=True)
 GOG_INSERTION_LOCK = threading.RLock()
 
+@db_guard
 def add(name):
 	with GOG_INSERTION_LOCK:
 		prev = SESSION.query(Gog).get(name)
@@ -29,6 +30,7 @@ def add(name):
 		SESSION.merge(gog_filt)
 		SESSION.commit()
 
+@db_guard
 def check_gog(name):
 	with GOG_INSERTION_LOCK:
 		find = SESSION.query(Gog).get(name)

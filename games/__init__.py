@@ -32,7 +32,7 @@ DB_AVAILABLE = False
 # Postgresql
 def mulaisql() -> scoped_session:
 	global DB_AVAILABLE
-	engine = create_engine(DATABASE_URL, client_encoding="utf8")
+	engine = create_engine(DATABASE_URL, client_encoding="utf8", pool_pre_ping=True, pool_recycle=300)
 	BASE.metadata.bind = engine
 	try:
 		BASE.metadata.create_all(engine)
@@ -67,3 +67,20 @@ def _parse_chat_target(value):
 
 
 GAME_CHATS = [_parse_chat_target(v) for v in _as_list(GAME_CHAT)]
+
+
+def db_guard(func):
+	def wrapper(*args, **kwargs):
+		try:
+			return func(*args, **kwargs)
+		except Exception:
+			try:
+				SESSION.rollback()
+			except Exception:
+				pass
+			try:
+				SESSION.remove()
+			except Exception:
+				pass
+			raise
+	return wrapper

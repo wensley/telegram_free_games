@@ -1,6 +1,6 @@
 import threading
 
-from games import BASE, SESSION
+from games import BASE, SESSION, db_guard
 from sqlalchemy import Column, UnicodeText
 
 class Steam(BASE):
@@ -18,6 +18,7 @@ class Steam(BASE):
 Steam.__table__.create(checkfirst=True)
 STEAM_INSERTION_LOCK = threading.RLock()
 
+@db_guard
 def add(name):
 	with STEAM_INSERTION_LOCK:
 		prev = SESSION.query(Steam).get(name)
@@ -29,6 +30,7 @@ def add(name):
 		SESSION.merge(steam_filt)
 		SESSION.commit()
 
+@db_guard
 def check_steam(name):
 	with STEAM_INSERTION_LOCK:
 		find = SESSION.query(Steam).get(name)
