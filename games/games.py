@@ -29,13 +29,25 @@ class Games(Client):
 			await self.scheduler.start_in_background()
 
 	async def epicgames(self):
-		await get_free_epic_games(self)
+		try:
+			await get_free_epic_games(self)
+		except Exception:
+			import traceback
+			traceback.print_exc()
 
 	async def gog(self):
-		await get_free_gog_games(self)
+		try:
+			await get_free_gog_games(self)
+		except Exception:
+			import traceback
+			traceback.print_exc()
 
 	async def steam(self):
-		await get_free_steam_games(self)
+		try:
+			await get_free_steam_games(self)
+		except Exception:
+			import traceback
+			traceback.print_exc()
 
 	async def start(self):
 		await super().start()
