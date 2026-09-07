@@ -52,9 +52,14 @@ async def get_free_steam_games(client):
 				[InlineKeyboardButton(text=f"Claim", url=game_url)]
 			]
 		)
-		for chat_id, thread_id in GAME_CHATS:
-			await client.send_photo(chat_id=chat_id, photo=image_url, caption=text, reply_markup=button, message_thread_id=thread_id)
-		sql.add(game_name)
+		try:
+			for chat_id, thread_id in GAME_CHATS:
+				await client.send_photo(chat_id=chat_id, photo=image_url, caption=text, reply_markup=button, message_thread_id=thread_id)
+		except Exception:
+			import traceback
+			traceback.print_exc()
+		finally:
+			sql.add(game_name)
 
 async def get_game_image(game):
 	"""

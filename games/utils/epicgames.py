@@ -80,10 +80,15 @@ async def get_free_epic_games(client):
 					[InlineKeyboardButton(text=f"Claim", url=game_url)]
 				]
 			)
-			if banner:
-				for chat_id, thread_id in GAME_CHATS:
-					await client.send_photo(chat_id=chat_id, photo=banner, caption=text, reply_markup=button, message_thread_id=thread_id)
-			else:
-				for chat_id, thread_id in GAME_CHATS:
-					await client.send_message(chat_id=chat_id, text=text, reply_markup=button, message_thread_id=thread_id)
-			sql.add(game_id)
+			try:
+				if banner:
+					for chat_id, thread_id in GAME_CHATS:
+						await client.send_photo(chat_id=chat_id, photo=banner, caption=text, reply_markup=button, message_thread_id=thread_id)
+				else:
+					for chat_id, thread_id in GAME_CHATS:
+						await client.send_message(chat_id=chat_id, text=text, reply_markup=button, message_thread_id=thread_id)
+			except Exception:
+				import traceback
+				traceback.print_exc()
+			finally:
+				sql.add(game_id)
