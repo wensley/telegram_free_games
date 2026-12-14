@@ -31,6 +31,9 @@ async def get_free_epic_games(client):
 			continue
 		final_price = game["price"]["totalPrice"]["originalPrice"] - game["price"]["totalPrice"]["discount"]
 		if int(final_price) == 0:
+			exp = None
+			banner = None
+			game_url = None
 			original_price = (game["price"]["totalPrice"]["fmtPrice"]["originalPrice"])
 			for image in game["keyImages"]:
 				if image["type"] == "OfferImageWide":
@@ -44,6 +47,10 @@ async def get_free_epic_games(client):
 					exp = end_date.strftime("%d %b, %Y - %I:%M %p %Z")
 					break
 				break
+			if not exp:
+				# No current promotion (e.g. Epic mystery-game placeholder with
+				# only an upcoming offer); notify once it actually goes live.
+				continue
 			desc = game["description"]
 			if game["offerType"] == "BASE_GAME":
 				offer_type = "Base Games"
